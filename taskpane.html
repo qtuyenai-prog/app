@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Drive</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/qrcode_UTF8.js"></script>
+<script src="lib/jsQR.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:"Segoe UI",Arial,sans-serif;font-size:13px;margin:0;color:#222;background:#fafafa}
+  .tabs{display:flex;border-bottom:1px solid #ccc;background:#fff;position:sticky;top:0;z-index:2}
+  .tabs button{flex:1;border:0;background:none;padding:9px 4px;cursor:pointer;font-size:13px;border-bottom:3px solid transparent}
+  .tabs button.on{border-bottom-color:#2b579a;color:#2b579a;font-weight:600}
+  .pane{display:none;padding:10px}
+  .pane.on{display:block}
+  label{display:block;margin:8px 0 3px;font-weight:600}
+  input[type=text],input[type=number],textarea,select{width:100%;padding:6px;border:1px solid #bbb;border-radius:3px;font:inherit}
+  textarea{resize:vertical}
+  .row{display:flex;gap:8px}
+  .row>div{flex:1}
+  .chk{font-weight:normal;display:flex;align-items:center;gap:6px;margin:5px 0}
+  .btn{display:inline-block;padding:7px 12px;border:1px solid #2b579a;background:#2b579a;color:#fff;border-radius:3px;cursor:pointer;margin:8px 4px 0 0;font:inherit}
+  .btn.sec{background:#fff;color:#2b579a}
+  .btn.sm{padding:3px 8px;margin:4px 3px 0 0;font-size:12px}
+  #preview{text-align:center;margin-top:10px}
+  #preview canvas{max-width:160px;border:1px solid #ddd;background:#fff}
+  .hint{color:#666;font-size:12px;margin-top:3px}
+  .msg{margin-top:8px;padding:6px 8px;border-radius:3px;display:none}
+  .msg.ok{display:block;background:#e7f4e8;color:#1e6b25}
+  .msg.err{display:block;background:#fdeaea;color:#a12020}
+  .item{background:#fff;border:1px solid #ddd;border-radius:4px;padding:7px;margin-top:8px}
+  .item .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:#e8eef8;color:#2b579a;margin-right:4px}
+  .item .tag.lk{background:#f1e8f8;color:#6b2b9a}
+  .item .url{word-break:break-all;margin:4px 0;font-family:Consolas,monospace;font-size:12px}
+  .item .note{color:#555;font-style:italic}
+  #drop{border:2px dashed #aaa;border-radius:4px;padding:12px;text-align:center;color:#666;margin-top:8px;background:#fff}
+  hr{border:0;border-top:1px solid #ddd;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button data-t="tao" class="on">Tạo QR</button>
+  <button data-t="loat">Hàng loạt</button>
+  <button data-t="doc">Quét / Đọc</button>
+</div>
+
+<!-- ============ TAB 1: TẠO QR ============ -->
+<div class="pane on" id="tao">
+  <label>Đường dẫn Google Drive (hoặc link bất kỳ)</label>
+  <input type="text" id="url" placeholder="https://drive.google.com/...">
+  <div class="hint" id="urlInfo"></div>
+
+  <label>Ghi chú (hiện cạnh mã QR)</label>
+  <textarea id="note" rows="2" placeholder="VD: Hồ sơ bản vẽ QH 1/500 – bản PDF"></textarea>
+
+  <div class="row">
+    <div><label>Kích thước (cm)</label><input type="number" id="size" value="3" min="1" max="15" step="0.5"></div>
+    <div><label>Vị trí ghi chú</label>
+      <select id="pos"><option value="below">Dưới mã</option><option value="above">Trên mã</option><option value="right">Bên phải (bảng)</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>Căn lề</label>
+      <select id="align"><option value="Centered">Giữa</option><option value="Left">Trái</option><option value="Right">Phải</option></select></div>
+    <div><label>Cỡ chữ ghi chú</label><input type="number" id="fs" value="11" min="6" max="20"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="italic" checked> Ghi chú in nghiêng</label>
+  <label class="chk"><input type="checkbox" id="showLink"> Hiện đường dẫn dạng chữ dưới mã</label>
+  <label class="chk"><input type="checkbox" id="hl" checked> Gắn hyperlink vào ảnh QR (Ctrl+Click để mở)</label>
+
+  <div id="preview"></div>
+  <button class="btn" id="btnInsert">Chèn vào Word</button>
+  <button class="btn sec" id="btnCopyImg">Tải ảnh PNG</button>
+  <div class="msg" id="msg1"></div>
+</div>
+
+<!-- ============ TAB 2: HÀNG LOẠT ============ -->
+<div class="pane" id="loat">
+  <label>Mỗi dòng: <code>đường dẫn | ghi chú</code></label>
+  <textarea id="batch" rows="8" placeholder="https://drive.google.com/file/d/xxx | Bản vẽ QH-01&#10;https://drive.google.com/file/d/yyy | Thuyết minh"></textarea>
+  <div class="row">
+    <div><label>Số cột</label><input type="number" id="cols" value="3" min="1" max="6"></div>
+    <div><label>Kích thước (cm)</label><input type="number" id="bsize" value="3" min="1" max="10" step="0.5"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="bborder"> Kẻ khung bảng</label>
+  <button class="btn" id="btnBatch">Chèn bảng mã QR</button>
+  <div class="msg" id="msg2"></div>
+</div>
+
+<!-- ============ TAB 3: QUÉT / ĐỌC ============ -->
+<div class="pane" id="doc">
+  <div class="hint">Bôi đen ảnh QR / đoạn văn có link trong Word rồi bấm nút, hoặc quét cả tài liệu.</div>
+  <button class="btn" id="btnScanSel">Quét vùng đang chọn</button>
+  <button class="btn sec" id="btnScanAll">Quét toàn bộ tài liệu</button>
+  <div id="drop">Dán ảnh QR (Ctrl+V) hoặc <a href="#" id="pick">chọn file ảnh</a><input type="file" id="file" accept="image/*" multiple hidden></div>
+  <div class="msg" id="msg3"></div>
+  <div id="results"></div>
+  <div id="allBar" style="display:none"><hr><button class="btn sec sm" id="btnCopyAll">Copy tất cả link</button></div>
+</div>
+
+<script src="taskpane.js"></script>
+</body>
+</html>

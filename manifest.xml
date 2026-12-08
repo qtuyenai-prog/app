@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+  <Id>cdce33e4-6578-448b-b680-69bd1a430087</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Quang Tuyen</ProviderName>
+  <DefaultLocale>vi-VN</DefaultLocale>
+  <DisplayName DefaultValue="QR Drive"/>
+  <Description DefaultValue="Tạo mã QR từ đường dẫn Google Drive kèm ghi chú; quét mã QR / đường dẫn trong tài liệu."/>
+  <IconUrl DefaultValue="https://localhost:3000/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/icon-64.png"/>
+  <SupportUrl DefaultValue="https://localhost:3000/taskpane.html"/>
+  <AppDomains><AppDomain>https://drive.google.com</AppDomain></AppDomains>
+  <Hosts><Host Name="Document"/></Hosts>
+  <Requirements><Sets DefaultMinVersion="1.3"><Set Name="WordApi" MinVersion="1.3"/></Sets></Requirements>
+  <DefaultSettings><SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <FunctionFile resid="Url.Pane"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="QRDrive.Group">
+                <Label resid="Str.Group"/>
+                <Icon><bt:Image size="16" resid="Ico16"/><bt:Image size="32" resid="Ico32"/><bt:Image size="80" resid="Ico80"/></Icon>
+                <Control xsi:type="Button" id="QRDrive.Open">
+                  <Label resid="Str.Btn"/>
+                  <Supertip><Title resid="Str.Btn"/><Description resid="Str.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Ico16"/><bt:Image size="32" resid="Ico32"/><bt:Image size="80" resid="Ico80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>QRDrivePane</TaskpaneId><SourceLocation resid="Url.Pane"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Ico16" DefaultValue="https://localhost:3000/icon-16.png"/>
+        <bt:Image id="Ico32" DefaultValue="https://localhost:3000/icon-32.png"/>
+        <bt:Image id="Ico80" DefaultValue="https://localhost:3000/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls><bt:Url id="Url.Pane" DefaultValue="https://localhost:3000/taskpane.html"/></bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Str.Group" DefaultValue="QR Drive"/>
+        <bt:String id="Str.Btn" DefaultValue="Mã QR"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Str.Tip" DefaultValue="Tạo mã QR từ link Google Drive kèm ghi chú; quét mã QR / đường dẫn để chọn, copy."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
